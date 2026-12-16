@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traveler's Journal — Portfolio</title>
+  <meta name="description" content="แฟ้มสะสมผลงาน เล่าผ่านการเดินทาง 6 ดินแดน" />
+  <meta name="theme-color" content="#060820" />
+  <!-- ข้อความที่ขึ้นตอนส่งลิงก์ในแชต -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Traveler's Journal — Portfolio" />
+  <meta property="og:description" content="แฟ้มสะสมผลงาน เล่าผ่านการเดินทาง 6 ดินแดน" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23101447' stroke='%23f2cf7e' stroke-width='2'/%3E%3Cpath d='M22 10l-4 8-8 4 4-8z' fill='%23f2cf7e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Sans+Thai:wght@300;400;500;600&family=Trirong:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/lands.css" />
+</head>
+<body>
+  <noscript><p>เว็บไซต์นี้ต้องเปิดใช้ JavaScript เพื่อแสดงเนื้อหา</p></noscript>
+
+  <!-- ฟิลเตอร์ที่ใช้ตอนเปิดภาพ : ผิวน้ำไหว และขอบไฟไหม้ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="warpWater" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="warpFire" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".028 .04" numOctaves="3" seed="9" />
+      <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <main class="stage" id="stage">
+
+    <!-- ================= หน้าแรก ================= -->
+    <section class="scene prologue" id="prologue" aria-label="Prologue">
+      <div class="prologue__sky" aria-hidden="true"></div>
+      <div class="prologue__compass" id="compass" data-depth="26" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+
+      <div class="prologue__inner">
+        <figure class="prologue__photo">
+          <img src="assets/images/me.png" alt="รูปของฉัน" onerror="this.remove()" />
+          <div class="silhouette">
+            <svg viewBox="0 0 200 400" aria-hidden="true">
+              <defs><linearGradient id="sil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb7ff" stop-opacity=".55" /><stop offset="1" stop-color="#9fb7ff" stop-opacity="0" /></linearGradient></defs>
+              <circle cx="100" cy="70" r="38" fill="url(#sil)" />
+              <path d="M40 400 46 180C48 140 70 122 100 122 130 122 152 140 154 180L160 400Z" fill="url(#sil)" />
+            </svg>
+            <span>ใส่รูปของคุณที่<br /><code>assets/images/me.png</code></span>
+          </div>
+        </figure>
+
+        <div class="prologue__text">
+          <p class="eyebrow">Prologue</p>
+          <h1 class="fade-sentence">
+            <span class="l1">The winds are calling, Traveler...</span>
+            <span class="l2">It's time to begin your journey.</span>
+          </h1>
+          <p class="prologue__name" data-bind="profile.name"></p>
+          <p class="prologue__sub" data-bind="profile.title"></p>
+        </div>
+      </div>
+
+      <button class="prologue__entry" id="entry" type="button" aria-label="เริ่มเดินทาง">
+        <span class="coin">
+          <span class="coin__glow"></span>
+          <span class="coin__float"><span class="coin__disc">
+            <img src="assets/images/coin.png" alt="" onerror="this.remove()" />
+            <span class="coin__art" id="coin"></span>
+          </span></span>
+        </span>
+        <span class="prologue__hint">Scroll down for entry</span>
+        <span class="mouse" aria-hidden="true"><i></i></span>
+      </button>
+    </section>
+
+    <!-- ================= 1. ทุ่งลม : ความชอบ ================= -->
+    <section class="scene land galemoor" id="galemoor" aria-labelledby="h-galemoor">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow">
+        <header class="land-head">
+          <p class="land-head__tag" data-bind="galemoor.tag"></p>
+          <h2 id="h-galemoor" data-bind="galemoor.name"></h2>
+          <p class="land-head__topic" data-bind="galemoor.topic"></p>
+          <p class="land-head__lead" data-bind="galemoor.intro"></p>
+        </header>
+        <div class="hobbies" id="hobbies"></div>
+      </div></div>
+    </section>
+
+    <!-- ================= 2. เทือกเขาโคมลอย : ประวัติ ================= -->
+    <section class="scene land lanthorn" id="lanthorn" aria-labelledby="h-lanthorn">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow">
+        <header class="land-head">
+          <p class="land-head__tag" data-bind="lanthorn.tag"></p>
+          <h2 id="h-lanthorn" data-bind="lanthorn.name"></h2>
+          <p class="land-head__topic" data-bind="lanthorn.topic"></p>
+          <p class="land-head__lead" data-bind="lanthorn.intro"></p>
+        </header>
+        <div class="scroll" id="scroll">
+          <div class="scroll__paper"><div class="scroll__track" id="scrollTrack"></div></div>
+          <span class="scroll__rod scroll__rod--a" aria-hidden="true"></span>
+          <span class="scroll__rod scroll__rod--b" aria-hidden="true"></span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- ================= 3. ทะเลพายุ : แรงบันดาลใจ ================= -->
+    <section class="scene land thundermere" id="thundermere" aria-labelledby="h-thundermere">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow">
+        <header class="land-head">
+          <p class="land-head__tag" data-bind="thundermere.tag"></p>
+          <h2 id="h-thundermere" data-bind="thundermere.name"></h2>
+          <p class="land-head__topic" data-bind="thundermere.topic"></p>
+        </header>
+        <blockquote class="slash" id="slash"></blockquote>
+        <div class="towers" id="towers"></div>
+      </div></div>
+    </section>
+
+    <!-- ================= 4. ป่าเรืองแสง : การศึกษา ================= -->
+    <section class="scene land verdelume" id="verdelume" aria-labelledby="h-verdelume">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow growth">
+        <div class="growth__left">
+          <header class="land-head">
+            <p class="land-head__tag" data-bind="verdelume.tag"></p>
+            <h2 id="h-verdelume" data-bind="verdelume.name"></h2>
+            <p class="land-head__topic" data-bind="verdelume.topic"></p>
+            <p class="land-head__lead" data-bind="verdelume.intro"></p>
+          </header>
+          <ol class="stages" id="stages"></ol>
+        </div>
+        <div class="growth__right">
+          <div class="disc" id="disc"></div>
+          <div class="scores" id="scores"></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- ================= 5. แกลเลอรีใต้ทะเล : เกียรติบัตร ================= -->
+    <section class="scene land coralune" id="coralune" aria-labelledby="h-coralune">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow">
+        <header class="land-head">
+          <p class="land-head__tag" data-bind="coralune.tag"></p>
+          <h2 id="h-coralune" data-bind="coralune.name"></h2>
+          <p class="land-head__topic" data-bind="coralune.topic"></p>
+          <p class="land-head__lead" data-bind="coralune.intro"></p>
+        </header>
+        <div class="shelf"><div class="shelf__track" id="certificates"></div></div>
+      </div></div>
+    </section>
+
+    <!-- ================= 6. หุบเขาช่างตีเหล็ก : ผลงาน ================= -->
+    <section class="scene land emberholt" id="emberholt" aria-labelledby="h-emberholt">
+      <div class="land__art" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="land__shade"></div>
+      <div class="land__body"><div class="land__flow">
+        <header class="land-head">
+          <p class="land-head__tag" data-bind="emberholt.tag"></p>
+          <h2 id="h-emberholt" data-bind="emberholt.name"></h2>
+          <p class="land-head__topic" data-bind="emberholt.topic"></p>
+          <p class="land-head__lead" data-bind="emberholt.intro"></p>
+        </header>
+        <div class="shelf">
+          <div class="shelf__track" id="works"></div>
+          <div class="hammer" id="hammer" aria-hidden="true"></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- ================= ฉากจบ ================= -->
+    <section class="scene epilogue" id="epilogue" aria-labelledby="h-epilogue">
+      <div class="prologue__sky" aria-hidden="true"></div>
+      <canvas class="scene__fx" aria-hidden="true"></canvas>
+      <div class="atlas" id="atlas">
+        <div class="atlas__text">
+          <p class="eyebrow">Epilogue</p>
+          <h2 id="h-epilogue" data-bind="epilogue.title"></h2>
+          <p class="atlas__line" data-bind="epilogue.line"></p>
+          <ul class="contacts" id="contacts"></ul>
+          <button class="again" id="again" type="button">เริ่มเดินทางอีกครั้ง</button>
+        </div>
+      </div>
+      <p class="credit" data-bind="epilogue.credit"></p>
+    </section>
+
+  </main>
+
+  <!-- ความสูงของส่วนนี้คือระยะที่เลื่อนเมาส์ได้ทั้งหมด (กำหนดใน journey.js) -->
+  <div class="track" id="track" aria-hidden="true"></div>
+
+  <!-- เอฟเฟกต์คลิกและประตูวาร์ป + ม่านแสงตอนวาร์ปข้ามดินแดน -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+
+  <!-- ================= ปุ่มที่อยู่บนจอตลอด ================= -->
+  <nav class="waypoints" id="waypoints" aria-label="เลือกดินแดน"></nav>
+
+  <button class="music" id="music" type="button" aria-label="เปิดหรือปิดเพลง" aria-pressed="false">
+    <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="music__label">BGM</span>
+  </button>
+  <audio id="bgm" src="assets/audio/bgm.mp3" loop preload="none"></audio>
+
+  <div class="guide" id="guide">
+    <div class="guide__bubble" id="guideBubble" role="status">
+      <b class="guide__name" data-bind="guide.name"></b>
+      <p aria-hidden="true"><span id="guideText"></span><span id="guideRest"></span></p>
+      <span class="sr-only" id="guideSay"></span>
+    </div>
+    <button class="guide__body" id="guideBtn" type="button" aria-label="คุยกับไกด์">
+      <span class="guide__float">
+        <img src="assets/images/guide.png" alt="" onerror="this.remove()" />
+        <span class="guide__art" id="guideArt"></span>
+      </span>
+    </button>
+  </div>
+
+  <!-- ================= หน้าต่างดูภาพใหญ่ ================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+    <div class="lightbox__veil" data-close></div>
+    <div class="lightbox__panel">
+      <div class="lightbox__card">
+        <div class="lightbox__media" id="lbMedia"></div>
+        <div class="lightbox__info" id="lbInfo" tabindex="0"></div>
+      </div>
+      <span class="lightbox__burn" aria-hidden="true"></span>
+    </div>
+    <button class="lightbox__btn lightbox__btn--close" type="button" data-close aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    <button class="lightbox__btn lightbox__btn--prev" id="lbPrev" type="button" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button class="lightbox__btn lightbox__btn--next" id="lbNext" type="button" aria-label="ถัดไป"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/lands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
