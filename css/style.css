@@ -1,0 +1,399 @@
+/* =====================================================================
+   Traveler's Journal — โครงหลัก หน้าแรก ฉากจบ ปุ่มบนจอ และหน้าต่างดูภาพ
+   (หน้าตาของแต่ละดินแดนอยู่ใน lands.css)
+   ===================================================================== */
+:root {
+  --deep: #060820;
+  --gold: #f2cf7e;
+  --cyan: #8fe3ff;
+  --accent: #f2cf7e;              /* สีของดินแดนปัจจุบัน (journey.js เปลี่ยนให้) */
+
+  --font-head: "Cinzel", Georgia, serif;
+  --font-body: "Noto Sans Thai", system-ui, sans-serif;
+  --font-thai: "Trirong", "Noto Serif Thai", Georgia, serif;
+
+  /* 1 หน่วยของภาพวาด (ภาพวาดกว้าง 1440 x สูง 900) */
+  --u: max(calc(100vw / 1440), calc(100vh / 900));
+
+  --pad-t: max(6vh, 44px);
+  --pad-r: 5vw;
+  --pad-b: max(7vh, 46px);
+  --pad-l: max(8.2vw, 102px);
+  --guide: clamp(82px, 14.5vh, 128px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  background: var(--deep);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.35) #0a0d2b;
+}
+html.is-viewing { overflow: hidden; }
+body {
+  font-family: var(--font-body);
+  color: #fff;
+  background: var(--deep);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul, ol { list-style: none; }
+p { text-wrap: pretty; }
+h2, h3, blockquote, .atlas__line, .credit { text-wrap: balance; }
+a { color: inherit; }
+code { font-size: .86em; color: var(--cyan); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+noscript p { padding: 40px; text-align: center; font-size: 1.1rem; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+
+.glyph { display: inline-block; width: 1.3em; height: 1.3em; flex: none; }
+.glyph svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.eyebrow {
+  font-family: var(--font-head); font-weight: 700; font-size: .8rem;
+  letter-spacing: .45em; text-transform: uppercase; color: var(--gold);
+}
+
+/* =====================================================================
+   โครงฉาก
+   ปกติ        : ฉากเรียงต่อกันเหมือนหน้าเว็บทั่วไป (ใช้เมื่อปิดภาพเคลื่อนไหว)
+   html.motion : ทุกฉากซ้อนกันอยู่กับที่ แล้วเลื่อนเมาส์เพื่อเดินเรื่อง
+   ===================================================================== */
+.scene { position: relative; min-height: 100vh; overflow: clip; isolation: isolate; --cx: 720; }
+.land__art, .scene__fx, .land__shade {
+  position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none;
+}
+.land__art { overflow: clip; }
+.land__body {
+  position: relative; display: flex; flex-direction: column; min-height: 100vh;
+  padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);
+}
+.land__flow { flex: none; width: 100%; margin-block: auto; }
+
+.motion .stage { position: fixed; inset: 0; overflow: hidden; overflow: clip; }
+.motion .scene { position: absolute; inset: 0; min-height: 0; visibility: hidden; }
+.motion .scene.is-live { visibility: visible; }
+.motion .scene:not(.is-live), .motion .scene:not(.is-live) * { animation-play-state: paused !important; }
+.motion .land__art, .motion .scene__fx, .motion .land__shade { position: absolute; inset: 0; height: 100%; margin: 0; }
+.motion .land__body { position: absolute; inset: 0; min-height: 0; }
+
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.is-viewing #fx { z-index: 120; }
+#veil {
+  position: fixed; inset: 0; z-index: 55; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(circle at 50% 50%, #fff 0%, color-mix(in srgb, var(--accent) 45%, #fff) 45%, var(--accent) 110%);
+}
+
+/* ---------- ชิ้นส่วนภาพวาด ---------- */
+.layer { position: absolute; inset: 0; }
+.layer > svg {
+  position: absolute; bottom: 0; overflow: visible;
+  left: calc(50% - var(--cx) * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u));
+}
+.at {
+  position: absolute;
+  left: calc(50% + (var(--x) - var(--cx)) * var(--u)); bottom: calc((900 - var(--y)) * var(--u));
+  width: calc(var(--w) * var(--u)); margin-left: calc(var(--w) * var(--u) / -2);
+}
+.at svg { display: block; width: 100%; overflow: visible; }
+.bank { position: absolute; left: 0; width: 200%; background-repeat: repeat-x; background-size: 50% 100%; animation: bank 90s linear infinite; }
+@keyframes bank { to { transform: translateX(-50%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+@keyframes sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+/* =====================================================================
+   หน้าแรก
+   ===================================================================== */
+.prologue, .epilogue { background: var(--deep); height: 100vh; }
+.motion .prologue, .motion .epilogue { height: auto; }
+.prologue .scene__fx, .epilogue .scene__fx { position: absolute; inset: 0; height: 100%; margin: 0; }
+.prologue__sky { position: absolute; inset: 0; overflow: clip; background: linear-gradient(180deg, #060820 0%, #10154b 56%, #221a68 100%); }
+.prologue__sky::before, .prologue__sky::after { content: ""; position: absolute; inset: -14%; }
+.prologue__sky::before {
+  background: radial-gradient(ellipse 52% 44% at 50% 80%, rgba(116,96,230,.62), transparent 70%), radial-gradient(ellipse 38% 36% at 16% 28%, rgba(143,227,255,.2), transparent 70%);
+  animation: nebulaA 17s ease-in-out infinite alternate;
+}
+.prologue__sky::after {
+  background: radial-gradient(ellipse 44% 40% at 86% 22%, rgba(196,120,255,.3), transparent 70%), radial-gradient(ellipse 46% 36% at 34% 100%, rgba(64,170,230,.3), transparent 70%);
+  animation: nebulaB 23s ease-in-out infinite alternate;
+}
+@keyframes nebulaA { from { transform: none; opacity: .7; } to { transform: scale(1.14) translate(2%, -3%); opacity: 1; } }
+@keyframes nebulaB { from { transform: scale(1.1) translate(-2%, 2%); opacity: 1; } to { transform: none; opacity: .65; } }
+
+.prologue__compass {
+  --size: min(86vh, 640px);
+  position: absolute; left: 50%; top: 77%; width: var(--size); height: var(--size); opacity: .34;
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+.prologue__compass svg { width: 100%; height: 100%; animation: spin 90s linear infinite; }
+
+.prologue__inner {
+  position: absolute; inset: 0 0 25vh 0;
+  display: grid; grid-template-columns: minmax(220px, 31%) minmax(0, 1fr); align-items: end; gap: 4vw;
+  padding: 0 6vw 0 10vw;
+}
+.prologue__photo { position: relative; height: 66vh; display: flex; align-items: flex-end; justify-content: center; }
+.prologue__photo img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 0 30px rgba(143,227,255,.28)); }
+.prologue__photo img + .silhouette { display: none; }
+.silhouette { position: relative; height: 100%; aspect-ratio: 1 / 2; }
+.silhouette svg { width: 100%; height: 100%; }
+.silhouette span {
+  position: absolute; left: 50%; top: 50%; transform: translateX(-50%); width: 180px;
+  text-align: center; font-size: .8rem; line-height: 1.7; color: rgba(255,255,255,.68);
+}
+.prologue__text { align-self: center; padding-top: 9vh; }
+.prologue__text .eyebrow { margin-bottom: 18px; }
+.fade-sentence { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.3rem, min(3vw, 6.4vh), 3.2rem); line-height: 1.32; }
+.fade-sentence span {
+  display: block; width: fit-content; white-space: nowrap; color: transparent;
+  background: linear-gradient(90deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text;
+}
+.fade-sentence .l1 { --a: #fff; --b: rgba(222,232,255,.72); }
+.fade-sentence .l2 { --a: rgba(214,222,255,.68); --b: rgba(150,160,255,0); }
+.prologue__name { margin-top: 4vh; font-size: 1.4rem; font-weight: 600; }
+.prologue__sub { margin-top: 4px; font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,.74); }
+
+.prologue__entry {
+  position: absolute; left: 50%; bottom: 3.4vh; width: 300px; margin-left: -150px;
+  display: flex; flex-direction: column; align-items: center; gap: 1.5vh;
+}
+.coin { position: relative; width: clamp(82px, 13.5vh, 122px); aspect-ratio: 1; will-change: transform; }
+.coin__glow {
+  position: absolute; inset: -42%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,207,126,.6), rgba(242,207,126,0) 66%); animation: glow 2.6s ease-in-out infinite;
+}
+@keyframes glow { 0%, 100% { opacity: .5; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+.coin__float { position: absolute; inset: 0; perspective: 620px; animation: float 3.6s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: none; } 50% { transform: translateY(-9px); } }
+.coin__disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; animation: coin 5.4s cubic-bezier(.6, .05, .3, 1) infinite; }
+.coin__disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.coin__disc img + .coin__art { display: none; }
+.coin__art svg { display: block; width: 100%; height: 100%; }
+.coin__disc::after {
+  content: ""; position: absolute; inset: -20%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.8) 50%, transparent 58%); transform: translateX(-120%); animation: shine 5.4s ease-in-out infinite;
+}
+@keyframes coin { 0% { transform: rotateY(0); } 32%, 100% { transform: rotateY(360deg); } }
+@keyframes shine { 0%, 42% { transform: translateX(-120%); } 64%, 100% { transform: translateX(120%); } }
+.prologue__entry:hover .coin__glow { background: radial-gradient(circle, rgba(255,236,180,.9), rgba(242,207,126,0) 66%); }
+.prologue__hint { font-family: var(--font-head); font-weight: 500; font-size: .8rem; letter-spacing: .34em; text-indent: .34em; text-transform: uppercase; white-space: nowrap; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.mouse { position: relative; width: 22px; height: 34px; border: 1.5px solid rgba(255,255,255,.65); border-radius: 12px; }
+.mouse i { position: absolute; left: 50%; top: 6px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--gold); animation: wheel 1.8s ease-in-out infinite; }
+@keyframes wheel { 0% { opacity: 0; transform: none; } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+
+/* ตอนเปิดเว็บ: ทุกอย่างค่อย ๆ ลอยขึ้นมา */
+.motion .prologue__inner { animation: arrive 1.4s cubic-bezier(.2, .7, .2, 1) .15s both; }
+.motion .prologue__entry { animation: arrive 1.4s cubic-bezier(.2, .7, .2, 1) .7s both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   ฉากจบ
+   ===================================================================== */
+.epilogue { display: grid; place-items: center; }
+.atlas { --size: min(72vh, 60vw, 640px); position: relative; width: var(--size); height: var(--size); margin-top: -3vh; }
+.atlas__web, .atlas__web svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.atlas__web svg { fill: none; stroke: var(--gold); stroke-width: .28; }
+.atlas__web circle { stroke-opacity: .5; }
+.atlas__web .dash { stroke-dasharray: .3 2.1; stroke-opacity: .9; stroke-width: .8; transform-origin: 50px 50px; animation: spin 160s linear infinite; }
+.atlas__web .atlas__link { stroke: #bcd0ff; stroke-opacity: .6; stroke-dasharray: 1; }
+.atlas__node {
+  position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px; display: grid; place-items: center; color: var(--c); z-index: 2;
+}
+.atlas__node::before {
+  content: ""; position: absolute; inset: 9px; transform: rotate(45deg); border-radius: 7px;
+  background: #0d1240; border: 1.5px solid var(--c); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 45%, transparent);
+  transition: transform .4s cubic-bezier(.2, .9, .2, 1.3), background .3s, box-shadow .3s;
+}
+.atlas__node .glyph { position: relative; width: 25px; height: 25px; transition: color .3s; }
+.atlas__node > span:last-child { position: absolute; top: 100%; margin-top: 2px; padding: 1px 9px; border-radius: 7px; background: rgba(12,16,62,.86); font-family: var(--font-head); font-size: .78rem; letter-spacing: .1em; white-space: nowrap; color: #fff; }
+.atlas__node:hover { color: #0b0f34; }
+.atlas__node:hover::before { transform: rotate(135deg) scale(1.14); background: var(--c); box-shadow: 0 0 34px var(--c); }
+.atlas__text {
+  position: absolute; inset: 13%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.7vh; text-align: center;
+}
+.atlas__text h2 {
+  font-family: var(--font-head); font-weight: 900; font-size: clamp(1.5rem, min(3.6vw, 6.2vh), 3.2rem); line-height: 1.12;
+  background: linear-gradient(180deg, #fff 20%, #f2cf7e); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.atlas__line { max-width: 38ch; font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,.88); }
+.contacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; font-size: .95rem; line-height: 1.6; }
+.contacts small { display: block; font-size: .78rem; color: var(--gold); }
+.again {
+  padding: 9px 26px; border-radius: 999px; font-weight: 500; color: #23180a; background: linear-gradient(180deg, #ffe9ad, #e2ae50);
+  box-shadow: 0 6px 24px rgba(242,207,126,.32); transition: transform .3s, box-shadow .3s;
+}
+.again:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(242,207,126,.55); }
+.credit { position: absolute; left: 12vw; right: max(12vw, 190px); bottom: 16px; text-align: center; font-size: .75rem; line-height: 1.7; color: rgba(255,255,255,.6); }
+
+/* =====================================================================
+   แถบนำทาง / เพลง
+   ===================================================================== */
+.waypoints { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 60; display: flex; flex-direction: column; gap: min(1.1vh, 10px); }
+.waypoints__line { position: absolute; left: 50%; top: 19px; bottom: 19px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.waypoints__line i { position: absolute; inset: 0; background: linear-gradient(var(--gold), #fff); transform: scaleY(var(--p, 0)); transform-origin: 50% 0; }
+.wp { position: relative; width: 40px; height: 40px; display: grid; place-items: center; color: rgba(255,255,255,.86); }
+.wp::before {
+  content: ""; position: absolute; inset: 6px; transform: rotate(45deg); border-radius: 5px;
+  background: rgba(10,13,44,.86); border: 1px solid color-mix(in srgb, var(--c) 75%, transparent);
+  transition: transform .4s cubic-bezier(.2, .9, .2, 1.4), background .3s, box-shadow .3s;
+}
+.wp .glyph { position: relative; width: 17px; height: 17px; }
+.wp:hover::before { background: color-mix(in srgb, var(--c) 42%, #0a0d2c); }
+.wp.is-active { color: #0a0e30; }
+.wp.is-active::before { background: var(--c); transform: rotate(45deg) scale(1.18); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 80%, transparent); }
+.wp__label {
+  position: absolute; left: calc(100% + 8px); padding: 7px 14px; border-radius: 8px; background: rgba(10,13,44,.94); color: #fff;
+  font-family: var(--font-head); font-size: .84rem; letter-spacing: .08em; white-space: nowrap;
+  opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s; pointer-events: none;
+}
+.wp:hover .wp__label, .wp:focus-visible .wp__label { opacity: 1; transform: none; }
+
+.music {
+  position: fixed; top: 20px; right: 22px; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 17px; border-radius: 999px;
+  background: rgba(10,13,44,.78); border: 1px solid rgba(242,207,126,.5); font-family: var(--font-head); font-size: .76rem; letter-spacing: .18em; transition: background .3s;
+}
+.music:hover { background: rgba(38,44,104,.9); }
+.music__bars { display: flex; align-items: flex-end; gap: 3px; height: 14px; }
+.music__bars i { width: 3px; height: 14px; border-radius: 2px; background: var(--gold); transform: scaleY(.28); transform-origin: 50% 100%; }
+.music.playing .music__bars i { animation: eq 1s ease-in-out infinite; }
+.music.playing .music__bars i:nth-child(2) { animation-delay: -.3s; }
+.music.playing .music__bars i:nth-child(3) { animation-delay: -.6s; }
+.music.playing .music__bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes eq { 0%, 100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
+
+/* =====================================================================
+   ไกด์
+   ===================================================================== */
+.guide { position: fixed; right: 16px; bottom: 12px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+.guide__bubble {
+  position: relative; width: max-content; max-width: 264px; margin-right: 12px; padding: 11px 16px 12px; border-radius: 16px 16px 5px 16px;
+  color: #2f2a52; background: linear-gradient(180deg, #fffdf7, #f1ecff); border: 1px solid color-mix(in srgb, var(--accent) 60%, #fff);
+  box-shadow: 0 10px 30px rgba(4,6,30,.38); opacity: 0; transform: translateY(12px) scale(.94); transform-origin: 100% 100%; transition: opacity .3s, transform .35s cubic-bezier(.2, .9, .2, 1.2);
+}
+.guide__bubble::after { content: ""; position: absolute; right: 26px; bottom: -7px; width: 13px; height: 13px; background: #f1ecff; transform: rotate(45deg); border-right: 1px solid color-mix(in srgb, var(--accent) 60%, #fff); border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, #fff); }
+.guide__bubble.show { opacity: 1; transform: none; }
+.guide__name { display: block; font-size: .78rem; font-weight: 600; color: #7d5f1d; }
+.guide__bubble p { font-size: .95rem; line-height: 1.65; }
+.guide__bubble p span:last-child { opacity: 0; }
+.guide__body { width: var(--guide); height: calc(var(--guide) * 1.06); pointer-events: auto; }
+.guide__float { display: block; width: 100%; height: 100%; animation: bob 3.4s ease-in-out infinite; }
+.guide__float img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,.4)); }
+.guide__float img + .guide__art { display: none; }
+.pui { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 7px 12px rgba(6,8,36,.42)); }
+.pui__scarf, .pui__tail { fill: var(--accent); stroke: rgba(20,16,60,.28); stroke-width: 1.5; transition: fill .8s; }
+.pui__tail { transform-origin: 104px 110px; animation: tail 1.7s ease-in-out infinite alternate; }
+@keyframes tail { from { transform: rotate(-7deg) skewX(-4deg); } to { transform: rotate(9deg) skewX(6deg); } }
+.pui__antenna { transform-origin: 76px 46px; animation: sway 2.6s ease-in-out infinite alternate; }
+.pui__needle { transform-origin: 90px 18px; animation: needle 5s ease-in-out infinite; }
+@keyframes needle { 0%, 100% { transform: rotate(-30deg); } 30% { transform: rotate(70deg); } 55% { transform: rotate(20deg); } 80% { transform: rotate(150deg); } }
+.pui__eyes { transform-origin: 77px 79px; animation: blink 4.6s linear infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+.pui__talk { opacity: 0; transform-origin: 77.5px 90px; }
+.is-talking .pui__smile { opacity: 0; }
+.is-talking .pui__talk { opacity: 1; animation: talk .24s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
+
+/* =====================================================================
+   หน้าต่างดูภาพใหญ่
+   ===================================================================== */
+.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 4vh max(6vw, 76px); }
+.lightbox[hidden] { display: none; }
+.lightbox__veil { position: absolute; inset: 0 -20px 0 0; background: rgba(4,8,30,.9); }
+.lightbox--certificates .lightbox__veil { background: radial-gradient(circle at 50% 35%, rgba(16,92,150,.9), rgba(2,16,44,.97)); }
+.lightbox--works .lightbox__veil { background: radial-gradient(circle at 50% 70%, rgba(96,28,12,.92), rgba(14,4,6,.97)); }
+.lightbox__panel { position: relative; width: min(1120px, 100%); }
+.lightbox__card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); max-height: 92vh; border-radius: 18px; overflow: hidden; }
+.lightbox--certificates .lightbox__card { background: #f4fbff; color: #0c2f52; box-shadow: 0 30px 90px rgba(0,12,40,.6), 0 0 0 1px rgba(190,236,255,.7); }
+.lightbox--works .lightbox__card { background: #1c0f10; color: #ffe9d9; box-shadow: 0 30px 90px rgba(20,2,0,.7), 0 0 0 1px rgba(255,138,79,.6); }
+.lightbox__media { display: grid; place-items: center; min-height: 240px; min-width: 0; overflow: hidden; }
+.lightbox--certificates .lightbox__media { background: linear-gradient(160deg, #cfeeff, #8fcbed); padding: 18px; }
+.lightbox--works .lightbox__media { background: #12090a; }
+.lightbox__media .media { display: grid; place-items: center; width: 100%; height: 100%; }
+.lightbox__media img, .lightbox__media svg { display: block; max-width: 100%; max-height: calc(92vh - 36px); object-fit: contain; }
+.lightbox__media svg { width: 100%; }
+.lightbox__info { padding: 30px 30px 32px; overflow-y: auto; outline-offset: -4px; }
+.lightbox__info h3 { font-family: var(--font-thai); font-weight: 600; font-size: 1.6rem; line-height: 1.45; }
+.lightbox__meta { margin: 6px 0 18px; font-size: .95rem; line-height: 1.6; opacity: .8; }
+.lightbox__info p { font-size: 1rem; line-height: 1.8; }
+.lightbox__info dt { margin-top: 16px; font-size: .88rem; font-weight: 600; color: #ffac7c; }
+.lightbox__info dd { font-size: 1rem; line-height: 1.75; }
+.lightbox__tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.lightbox__tools li { padding: 4px 13px; border-radius: 999px; font-size: .85rem; background: rgba(255,138,79,.16); border: 1px solid rgba(255,138,79,.5); }
+.lightbox__link { display: inline-block; margin-top: 22px; padding: 10px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; color: #2a0f06; background: linear-gradient(180deg, #ffc58a, #ff8a4f); }
+.lightbox__link:hover { filter: brightness(1.1); }
+.lightbox__burn {
+  position: absolute; left: -2%; right: -2%; top: 0; height: 46px; margin-top: -23px; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255,110,30,.55) 36%, #fff0b8 50%, rgba(255,110,30,.55) 64%, transparent); filter: url(#warpFire) blur(1.5px); mix-blend-mode: screen;
+}
+.lightbox__btn { position: absolute; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,13,44,.8); border: 1px solid rgba(255,255,255,.4); transition: background .25s, transform .25s; }
+.lightbox__btn:hover { background: var(--accent); color: #10123a; transform: scale(1.08); }
+.lightbox__btn svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lightbox__btn--close { top: 18px; right: 18px; }
+.lightbox__btn--prev { left: 16px; top: calc(50% - 24px); }
+.lightbox__btn--next { right: 16px; top: calc(50% - 24px); }
+.lightbox__btn[hidden] { display: none; }
+
+/* =====================================================================
+   มือถือ
+   ===================================================================== */
+@media (max-width: 820px) {
+  :root { --pad-t: 72px; --pad-r: 20px; --pad-b: 96px; --pad-l: 20px; --guide: 78px; }
+
+  .waypoints { left: 12px; top: 12px; transform: none; flex-direction: row; gap: 0; }
+  .waypoints__line { left: 18px; right: 18px; top: 50%; bottom: auto; width: auto; height: 2px; margin: -1px 0 0; }
+  .waypoints__line i { background: linear-gradient(90deg, var(--gold), #fff); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+  .wp { width: 35px; height: 40px; }
+  .wp::before { inset: 9.5px 7px; }
+  .wp .glyph { width: 13px; height: 13px; }
+  .wp__label { display: none; }
+  .music { top: 14px; right: 12px; padding: 11px 13px; }
+  .music__label { display: none; }
+  /* จอแคบ: ไกด์พูดเป็นแถบด้านล่าง จะได้ไม่บังเนื้อหา */
+  .guide { left: 10px; right: 8px; bottom: 8px; flex-direction: row; justify-content: flex-end; gap: 0; }
+  .guide__bubble { max-width: 330px; margin: 0 4px 10px 0; padding: 8px 14px 9px; border-radius: 15px 15px 4px 15px; }
+  .guide__bubble::after { right: -6px; bottom: 16px; width: 12px; height: 12px; transform: rotate(-45deg); }
+  .guide__bubble p { font-size: .9rem; line-height: 1.55; }
+  .guide__body { flex: none; }
+
+  .prologue__inner { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2vh; padding: 10.5vh 18px 0; }
+  .prologue__text { order: 1; align-self: auto; padding: 0; text-align: center; }
+  .prologue__text .eyebrow { margin-bottom: 10px; }
+  .fade-sentence { font-size: clamp(1rem, 5.05vw, 2.3rem); }
+  .fade-sentence span { margin: 0 auto; }
+  .fade-sentence .l2 { --b: rgba(150,160,255,.16); }
+  .prologue__name { margin-top: 2vh; font-size: 1.2rem; }
+  .prologue__sub { font-size: .92rem; }
+  .prologue__photo { order: 2; height: 35vh; }
+  .prologue__compass { --size: min(92vw, 62vh); }
+  .prologue__entry { bottom: 106px; }
+  .mouse { display: none; }
+
+  .atlas { --size: min(60vw, 30vh); margin: -44vh 0 0; }
+  .atlas__node { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+  .atlas__node .glyph { width: 20px; height: 20px; }
+  .atlas__node > span:last-child { font-size: .7rem; margin-top: -2px; }
+  .atlas__text { inset: auto; top: calc(100% + 62px); left: 50%; width: 86vw; margin-left: -43vw; gap: 1.6vh; }
+  .atlas__text h2 { font-size: 1.7rem; }
+  .credit { left: 18px; right: 100px; bottom: 12px; text-align: left; font-size: .68rem; line-height: 1.6; }
+
+  .lightbox { padding: 64px 14px 76px; }
+  .lightbox__card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+  .lightbox__media { min-height: 0; }
+  .lightbox__media img, .lightbox__media svg { max-height: 42vh; }
+  .lightbox__info { padding: 18px 18px 22px; }
+  .lightbox__info h3 { font-size: 1.3rem; }
+  .lightbox__btn--close { top: 10px; right: 12px; }
+  .lightbox__btn--prev { left: calc(50% - 58px); top: auto; bottom: 14px; }
+  .lightbox__btn--next { right: calc(50% - 58px); top: auto; bottom: 14px; }
+}
+
+/* เครื่องช้า: ลดของที่กินแรงเครื่อง */
+.lite .pui, .lite .guide__float img, .lite .prologue__photo img { filter: none; }
+.lite .scene svg *, .lite .pui__tail, .lite .pui__antenna, .lite .pui__needle { animation: none; } /* พักเฉพาะชิ้นเล็กในภาพ ชิ้นใหญ่ยังขยับครบ */
+
+/* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหวไว้ในเครื่อง */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+}
